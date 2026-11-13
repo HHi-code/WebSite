@@ -17,15 +17,36 @@
       </button>
 
       <% @tier_lists.each do |tier_list| %>
-        <%= link_to tier_list_path(tier_list), class: "catalog-card" do %>
-          <div class="catalog-info">
-            <h3 class="catalog-title"><%= tier_list.title %></h3>
-            <% if tier_list.description.present? %>
-              <p class="catalog-desc"><%= tier_list.description.length > 60 ? "#{tier_list.description[0..59]}..." : tier_list.description %></p>
-            <% end %>
-            <p class="catalog-date"><%= tier_list.created_at.strftime("%d.%m.%Y") %></p>
-          </div>
-        <% end %>
+        <div id="tier_list_<%= tier_list.id %>" class="catalog-card tier-list-card-item">
+          <%= link_to tier_list_path(tier_list), class: "catalog-card-link" do %>
+            <div class="catalog-info tier-list-card-info">
+              <div class="tier-list-card-heading">
+                <svg class="tier-list-card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <h3 class="catalog-title"><%= tier_list.title %></h3>
+              </div>
+              <% if tier_list.description.present? %>
+                <p class="catalog-desc"><%= tier_list.description.length > 60 ? "#{tier_list.description[0..59]}..." : tier_list.description %></p>
+              <% end %>
+              <p class="catalog-date"><%= tier_list.created_at.strftime("%d.%m.%Y") %></p>
+            </div>
+          <% end %>
+
+          <%= form_with url: tier_list_path(tier_list), method: :delete, class: "collection-delete-form", data: { turbo_stream: true } do %>
+            <button type="button" class="tier-card-delete collection-card-delete" title="Удалить тирлист" aria-label="Удалить тирлист <%= tier_list.title %>" data-action="click->modal#requestDelete" data-delete-message="Вы действительно хотите удалить этот тирлист?">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          <% end %>
+        </div>
       <% end %>
     </div>
 
@@ -69,4 +90,6 @@
       <% end %>
     </div>
   </div>
+
+  <%= render "shared/delete_confirmation_modal" %>
 </div>

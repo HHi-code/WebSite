@@ -5,12 +5,14 @@ class TierList < ApplicationRecord
   ALL_RANKS = (RANKS + [UNRANKED]).freeze
 
   belongs_to :user
-  has_many :tier_list_elements, dependent: :destroy
+  has_many :tier_list_elements
   has_many :elements, through: :tier_list_elements
   # Элементы, созданные напрямую внутри этого тирлиста (через «+ Создать элемент»).
-  has_many :owned_elements, class_name: "Element", foreign_key: :tier_list_id, dependent: :destroy
+  has_many :owned_elements, class_name: "Element", foreign_key: :tier_list_id
 
   validates :title, presence: true, length: { maximum: 100 }
+
+  before_destroy :cleanup_elements, prepend: true
 
   # Проверяет, является ли переданное значение допустимым рангом.
   def self.valid_rank?(rank)
@@ -47,5 +49,35 @@ class TierList < ApplicationRecord
   def ranked_elements(rank)
     raise ArgumentError, "Недопустимый ранг: #{rank}" unless valid_rank?(rank)
     elements.joins(:tier_list_elements).where(tier_list_elements: { rank: rank })
+  end
+
+  def element_title_taken?(title, excluding: nil)
+    elements.where.not(id: excluding&.id).any? do |element|
+      Element.normalize_title(element.title) == Element.normalize_title(title)
+    end
+  end
+
+  private
+
+  def cleanup_elements
+    placements = tier_list_elements.includes(:element).to_a
+    elements_to_clean = (owned_elements.to_a + placements.map(&:element)).uniq(&:id)
+
+    placements.each(&:destroy!)
+
+    elements_to_clean.each do |element|
+      remaining_placements = element.tier_list_elements.includes(:tier_list).to_a
+      next_tier_list_id = remaining_placements.first&.tier_list_id
+
+      if element.catalog_id.present?
+        element.update!(tier_list_id: nil) if element.tier_list_id == id
+      elsif element.tier_list_id == id || element.tier_list_id.nil?
+        if next_tier_list_id
+          element.update!(tier_list_id: next_tier_list_id)
+        else
+          element.destroy!
+        end
+      end
+    end
   end
 end

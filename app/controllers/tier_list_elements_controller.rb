@@ -13,15 +13,16 @@ class TierListElementsController < ApplicationController
       @tier_list.tier_list_elements.create!(
         element: @element,
         rank: TierList::UNRANKED,
-        position: @tier_list.tier_list_elements.unranked.count
+        position: next_unranked_position
       )
     end
 
     respond_to do |format|
       format.turbo_stream do
+        unranked_count = @tier_list.tier_list_elements.unranked.count
         render turbo_stream: [
           turbo_stream.append("tier-unranked-zone", partial: "tier_lists/card", locals: { element: @element, show_delete: true }),
-          turbo_stream.update("tier-unranked-count", @tier_list.tier_list_elements.unranked.count.to_s)
+          turbo_stream.update("tier-unranked-count", unranked_count.to_s)
         ].compact
       end
     end
@@ -40,30 +41,40 @@ class TierListElementsController < ApplicationController
   end
 
   # DELETE /tier_lists/:tier_list_id/elements/:id
-  # Удаляет нераспределённый элемент тирлиста (только свой, только своего тирлиста).
+  # Удаляет элемент из любого ранга, если он размещён в этом тирлисте и принадлежит пользователю.
   def destroy
     @tier_list = current_user.tier_lists.find(params[:tier_list_id])
 
-    # Элемент должен быть в нераспределённых этого тирлиста.
-    placement = @tier_list.tier_list_elements.unranked.joins(:element).find_by(elements: { id: params[:id] })
+    # Ищем размещение только в тирлисте текущего пользователя, независимо от ранга.
+    placement = @tier_list.tier_list_elements.find_by(element_id: params[:id])
 
     unless placement
-      render json: { error: "Элемент не найден в нераспределённых этого тирлиста" }, status: :not_found
+      render json: { error: "Элемент не найден в этом тирлисте" }, status: :not_found
       return
     end
 
     element = placement.element
+    owned_catalog_element = element.catalog_id.present? && current_user.catalogs.exists?(id: element.catalog_id)
+    owned_tier_list_element = element.tier_list_id.present? && current_user.tier_lists.exists?(id: element.tier_list_id)
 
-    # Безопасность: элемент должен принадлежать именно этому тирлисту.
-    unless element.tier_list_id == @tier_list.id
-      render json: { error: "Нельзя удалить элемент чужого тирлиста" }, status: :forbidden
+    unless owned_catalog_element || owned_tier_list_element
+      render json: { error: "Нельзя удалить элемент, который не принадлежит этому тирлисту" }, status: :forbidden
       return
     end
 
+    deleted_rank = placement.rank
     ActiveRecord::Base.transaction do
       placement.destroy!
-      # Удаляем сам элемент, только если он создан внутри тирлиста и не связан с каталогом.
-      element.destroy! if element.tier_list_id == @tier_list.id && element.catalog_id.blank?
+
+      # Удаляем элемент только если он принадлежит текущему тирлисту и нигде больше не используется.
+      if element.catalog_id.blank? && element.tier_list_id == @tier_list.id && !element.tier_list_elements.exists?
+        element.destroy!
+      end
+
+      # Сохраняем порядок оставшихся карточек без повторяющихся позиций.
+      @tier_list.tier_list_elements.where(rank: deleted_rank).ordered.each_with_index do |remaining, position|
+        remaining.update!(position: position) unless remaining.position == position
+      end
     end
 
     render json: { status: "ok", element_id: element.id }
@@ -78,30 +89,39 @@ class TierListElementsController < ApplicationController
     @catalog = current_user.catalogs.find(params[:catalog_id])
 
     imported_elements = []
-    count = 0
+    skipped_count = 0
+    next_position = next_unranked_position
+    imported_titles = []
 
     ActiveRecord::Base.transaction do
       @catalog.elements.each do |source_element|
-        # Защита от дублей: не импортировать элемент с таким названием дважды в один тирлист.
-        next if @tier_list.elements.where(title: source_element.title).exists?
+        normalized_title = Element.normalize_title(source_element.title)
+
+        # Используем ту же нормализацию, что и в валидации Element.
+        if imported_titles.include?(normalized_title) || @tier_list.element_title_taken?(source_element.title)
+          skipped_count += 1
+          next
+        end
 
         element = Element.create!(title: source_element.title, tier_list: @tier_list)
         @tier_list.tier_list_elements.create!(
           element: element,
           rank: TierList::UNRANKED,
-          position: @tier_list.tier_list_elements.unranked.count
+          position: next_position
         )
         imported_elements << element
-        count += 1
+        imported_titles << normalized_title
+        next_position += 1
       end
     end
 
     respond_to do |format|
       format.turbo_stream do
+        unranked_count = @tier_list.tier_list_elements.unranked.count
         render turbo_stream: [
           *imported_elements.map { |element| turbo_stream.append("tier-unranked-zone", partial: "tier_lists/card", locals: { element: element, show_delete: true }) },
-          turbo_stream.update("tier-unranked-count", @tier_list.tier_list_elements.unranked.count.to_s),
-          turbo_stream.update("tier-save-status", "Импортировано элементов: #{count}")
+          turbo_stream.update("tier-unranked-count", unranked_count.to_s),
+          turbo_stream.update("tier-save-status", import_result_message(imported_elements.size, skipped_count))
         ]
       end
     end
@@ -113,5 +133,20 @@ class TierListElementsController < ApplicationController
 
   def element_params
     params.require(:element).permit(:title, :image)
+  end
+
+  def next_unranked_position
+    last_position = @tier_list.tier_list_elements.unranked.maximum(:position)
+    last_position ? last_position + 1 : 0
+  end
+
+  def import_result_message(imported_count, skipped_count)
+    if imported_count.zero? && skipped_count.positive?
+      "Новых элементов для импорта нет. Все элементы уже присутствуют в тирлисте."
+    elsif skipped_count.positive?
+      "Импортировано: #{imported_count} элементов. Пропущено: #{skipped_count} — такие названия уже есть в тирлисте."
+    else
+      "Импортировано: #{imported_count} элементов."
+    end
   end
 end

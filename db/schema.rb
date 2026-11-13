@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -30,6 +30,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000005) do
     t.string "checksum", null: false
     t.datetime "created_at", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.integer "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
   create_table "catalogs", force: :cascade do |t|
@@ -85,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000005) do
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id", on_delete: :cascade
   add_foreign_key "catalogs", "users"
   add_foreign_key "elements", "catalogs"
   add_foreign_key "elements", "tier_lists"

@@ -192,6 +192,7 @@ export default class extends Controller {
     document.body.classList.remove("tier-dragging")
     this.dragCard = null
     this.ghost = null
+    this.updateUnrankedCount()
     this.scheduleSave()
   }
 
@@ -329,7 +330,6 @@ export default class extends Controller {
       if (card) card.remove()
 
       this.updateUnrankedCount()
-      this.showEmptyStateIfNeeded()
     } catch (error) {
       alert("Не удалось удалить элемент")
     }
@@ -349,7 +349,6 @@ export default class extends Controller {
     if (form) form.reset()
     const counter = overlay.querySelector('[data-modal-target="charCounter"]')
     if (counter) counter.textContent = "0"
-    this.showEmptyStateIfNeeded()
   }
 
   // ===== Модалка импорта из каталога =====
@@ -376,16 +375,20 @@ export default class extends Controller {
 
   // Вызывается по turbo:submit-end из формы импорта.
   importDone(event) {
-    const response = event.detail && event.detail.fetchResponse
-    // При ошибке валидации/сервера модалка остаётся открытой — пользователь видит сообщение.
-    if (response && !response.ok) {
-      response.text().then((text) => {
-        alert(text || "Не удалось импортировать элементы")
-      }).catch(() => alert("Не удалось импортировать элементы"))
+    const { success, fetchResponse } = event.detail || {}
+
+    // Закрываем окно только после успешного ответа сервера; при ошибке форму можно отправить повторно.
+    if (!success) {
+      const status = this.hasStatusTarget ? this.statusTarget : null
+      if (status) {
+        status.className = "tier-save-status is-error"
+        status.textContent = "Не удалось импортировать элементы"
+      }
       return
     }
+
+    this.updateUnrankedCount()
     this.importModalClose()
-    this.showEmptyStateIfNeeded()
   }
 
   showDeleteConfirm() {
@@ -411,14 +414,6 @@ export default class extends Controller {
     if (!zone) return
     const remaining = zone.querySelectorAll('[data-tier-list-target="card"]').length
     countEl.textContent = remaining.toString()
-  }
-
-  showEmptyStateIfNeeded() {
-    const zone = document.getElementById("tier-unranked-zone")
-    const empty = document.getElementById("tier-empty-state")
-    if (!zone || !empty) return
-    const hasCards = zone.querySelectorAll('[data-tier-list-target="card"]').length > 0
-    empty.style.display = hasCards ? "none" : "block"
   }
 
   get csrfToken() {

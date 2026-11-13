@@ -1,15 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["overlay", "dialog", "previewLetter", "previewTitle", "previewDesc", "charCounter", "previewStars", "previewRating", "ratingStars", "ratingValue"]
+  static targets = ["overlay", "dialog", "previewLetter", "previewTitle", "previewDesc", "charCounter", "previewStars", "previewRating", "ratingStars", "ratingValue", "deleteOverlay", "deleteMessage", "deleteConfirmButton"]
 
   connect() {
-    document.addEventListener("keydown", this.handleKeydown.bind(this))
+    this.pendingDeleteForm = null
+    this.pendingDeleteTrigger = null
+    this.boundHandleKeydown = this.handleKeydown.bind(this)
+    document.addEventListener("keydown", this.boundHandleKeydown)
     this.setupPreviewListeners()
   }
 
   disconnect() {
-    document.removeEventListener("keydown", this.handleKeydown.bind(this))
+    document.removeEventListener("keydown", this.boundHandleKeydown)
   }
 
   setupPreviewListeners() {
@@ -143,6 +146,50 @@ export default class extends Controller {
     }
   }
 
+  requestDelete(event) {
+    event.preventDefault()
+    event.stopPropagation()
+
+    const form = event.currentTarget.form
+    if (!form || !this.hasDeleteOverlayTarget) return
+
+    this.pendingDeleteForm = form
+    this.pendingDeleteTrigger = event.currentTarget
+    this.deleteMessageTarget.textContent = event.currentTarget.dataset.deleteMessage
+    this.deleteOverlayTarget.style.display = "flex"
+    document.body.style.overflow = "hidden"
+    this.deleteConfirmButtonTarget.focus()
+  }
+
+  confirmDelete(event) {
+    if (event) event.preventDefault()
+
+    const form = this.pendingDeleteForm
+    if (!form) return
+
+    this.closeDeleteConfirmation()
+    form.requestSubmit()
+  }
+
+  closeDeleteConfirmation(event) {
+    if (event) event.preventDefault()
+    if (!this.hasDeleteOverlayTarget) return
+
+    this.deleteOverlayTarget.style.display = "none"
+    document.body.style.overflow = ""
+
+    const trigger = this.pendingDeleteTrigger
+    this.pendingDeleteForm = null
+    this.pendingDeleteTrigger = null
+    if (trigger && trigger.isConnected) trigger.focus()
+  }
+
+  closeDeleteOnOverlay(event) {
+    if (event.target === this.deleteOverlayTarget) {
+      this.closeDeleteConfirmation()
+    }
+  }
+
   setColor(event) {
     const color = event.currentTarget.dataset.color
     const colorInput = this.dialogTarget.querySelector("input[type='color']")
@@ -205,7 +252,11 @@ export default class extends Controller {
 
   // Обработка Escape
   handleKeydown(event) {
-    if (event.key === "Escape" && this.overlayTarget.style.display !== "none") {
+    if (event.key !== "Escape") return
+
+    if (this.hasDeleteOverlayTarget && this.deleteOverlayTarget.style.display !== "none") {
+      this.closeDeleteConfirmation()
+    } else if (this.hasOverlayTarget && this.overlayTarget.style.display !== "none") {
       this.close()
     }
   }

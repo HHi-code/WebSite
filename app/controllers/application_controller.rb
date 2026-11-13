@@ -20,7 +20,6 @@ class ApplicationController < ActionController::Base
   def require_login
     return if logged_in?
 
-    flash[:alert] = "Войдите в систему, чтобы продолжить"
     redirect_to login_path
   end
 end

@@ -22,7 +22,9 @@ class TierListLayoutsController < ApplicationController
     rows, error = build_rows(layout.permit(TierList::ALL_RANKS.index_with { [] }))
     return render_error(error) if error
     ActiveRecord::Base.transaction do
-      @tier_list.tier_list_elements.delete_all
+      # Use a scoped relation explicitly: CollectionProxy#delete_all defaults to
+      # nullifying the foreign key when the association has no dependent option.
+      TierListElement.where(tier_list_id: @tier_list.id).delete_all
       rows.each { |row| @tier_list.tier_list_elements.create!(row) }
     end
 

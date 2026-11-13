@@ -27,19 +27,30 @@ class TierListsController < ApplicationController
       end
     end
 
-    @total_elements = placements.size
   rescue ActiveRecord::RecordNotFound
-    redirect_to tier_lists_path, alert: "Тирлист не найден"
+    redirect_to tier_lists_path
   end
 
   def create
     @tier_list = current_user.tier_lists.new(tier_list_params)
 
     if @tier_list.save
-      redirect_to tier_lists_path, notice: "Тирлист успешно создан"
+      redirect_to tier_lists_path
     else
-      redirect_to tier_lists_path, alert: @tier_list.errors.full_messages.join(", ")
+      redirect_to tier_lists_path
     end
+  end
+
+  def destroy
+    @tier_list = current_user.tier_lists.find(params[:id])
+    @tier_list.destroy!
+
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.remove("tier_list_#{@tier_list.id}") }
+      format.html { redirect_to tier_lists_path }
+    end
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
   end
 
   private

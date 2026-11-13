@@ -12,13 +12,17 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
+  resource :profile, only: [:show, :update], controller: "profiles" do
+    delete :avatar, on: :collection
+  end
+
   # Catalog routes
-  resources :catalogs, only: [:create, :show] do
-    resources :elements, only: [:create, :show]
+  resources :catalogs, only: [:create, :show, :destroy] do
+    resources :elements, only: [:create, :show, :edit, :update, :destroy]
   end
 
   # TierLists
-  resources :tier_lists, only: [:index, :create, :show] do
+  resources :tier_lists, only: [:index, :create, :show, :destroy] do
     # Сохранение распределения элементов по рангам редактора
     resource :layout, only: [:update], controller: "tier_list_layouts"
     # Создание, удаление и импорт элементов напрямую внутри тирлиста

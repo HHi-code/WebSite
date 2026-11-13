@@ -1,4 +1,4 @@
-<div class="home-layout" data-controller="modal">
+<div class="home-layout<%= ' auth-page' unless logged_in? %>" data-controller="modal">
   <!-- Основная область -->
   <div class="home-main">
     <% if logged_in? %>
@@ -174,4 +174,5 @@
       <% end %>
     </div>
   </div>
+  <%= render "shared/delete_confirmation_modal" %>
 </div>

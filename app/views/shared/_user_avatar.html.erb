@@ -1,0 +1,5 @@
+<% attached = user.avatar.attached? && user.avatar.blob.persisted? %>
+<div class="user-avatar <%= size %>" data-controller="avatar">
+  <%= tag.img(src: (url_for(user.avatar) if attached), alt: "Фотография профиля #{user.email}", class: "user-avatar-image", data: { avatar_target: "image", profile_target: "image", action: "error->avatar#fallback" }, hidden: !attached) %>
+  <span class="user-avatar-initials" data-avatar-target="fallback" data-profile-target="fallback" <%= "hidden" if attached %>><%= user.email[0..1].upcase %></span>
+</div>

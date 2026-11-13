@@ -10,7 +10,11 @@
   <div class="element-detail">
     <div class="element-detail-header">
       <div class="element-detail-cover">
-        <span class="element-detail-letter"><%= @element.title[0..1].upcase %></span>
+        <% if @element.image.attached? %>
+          <%= image_tag url_for(@element.image), alt: @element.title, class: "element-detail-image" %>
+        <% else %>
+          <span class="element-detail-letter"><%= @element.title[0..1].upcase %></span>
+        <% end %>
       </div>
       <div class="element-detail-info">
         <h1 class="element-detail-title"><%= @element.title %></h1>
@@ -23,6 +27,9 @@
             <% end %>
           </span>
           <span class="element-detail-rating-value"><%= @element.rating || 0 %>/10</span>
+        </div>
+        <div class="element-detail-actions">
+          <%= link_to "Изменить", edit_catalog_element_path(@catalog, @element), class: "btn btn-primary" %>
         </div>
       </div>
     </div>

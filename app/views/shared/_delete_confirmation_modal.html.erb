@@ -1,0 +1,18 @@
+<div class="modal-overlay" data-modal-target="deleteOverlay" data-action="click->modal#closeDeleteOnOverlay" style="display: none;">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-confirmation-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="delete-confirmation-title">Подтверждение удаления</h2>
+      <button type="button" class="modal-close" data-action="modal#closeDeleteConfirmation" aria-label="Закрыть">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p class="modal-subtitle" data-modal-target="deleteMessage"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-action="modal#closeDeleteConfirmation">Отмена</button>
+      <button type="button" class="btn btn-danger" data-modal-target="deleteConfirmButton" data-action="modal#confirmDelete">Удалить</button>
+    </div>
+  </div>
+</div>

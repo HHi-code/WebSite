@@ -25,7 +25,7 @@
               <div class="tier-rank-label" data-rank="<%= rank %>"><%= rank %></div>
               <div class="tier-zone" data-tier-list-target="zone" data-rank="<%= rank %>">
                 <% @ranked[rank].each do |element| %>
-                  <%= render "tier_lists/card", element: element %>
+                  <%= render "tier_lists/card", element: element, show_delete: true %>
                 <% end %>
               </div>
             </div>
@@ -46,19 +46,8 @@
             </button>
           </div>
           <div class="tier-unranked-zone" id="tier-unranked-zone" data-tier-list-target="zone" data-rank="unranked">
-            <% if @total_elements.zero? %>
-              <div id="tier-empty-state" class="tier-empty" style="display: block;">
-                <p class="tier-empty-title">Здесь пока пусто</p>
-                <p class="tier-empty-text">Создай первый элемент для этого тирлиста</p>
-              </div>
-            <% else %>
-              <div id="tier-empty-state" class="tier-empty" style="display: none;">
-                <p class="tier-empty-title">Здесь пока пусто</p>
-                <p class="tier-empty-text">Создай первый элемент для этого тирлиста</p>
-              </div>
-              <% @unranked.each do |element| %>
-                <%= render "tier_lists/card", element: element, show_delete: true %>
-              <% end %>
+            <% @unranked.each do |element| %>
+              <%= render "tier_lists/card", element: element, show_delete: true %>
             <% end %>
           </div>
         </div>

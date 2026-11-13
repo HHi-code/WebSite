@@ -1,0 +1,40 @@
+<% content_for :title, "Мой профиль — Media Library" %>
+
+<section class="profile-page" data-controller="profile">
+  <%= link_to root_path, class: "profile-back" do %>
+    <span aria-hidden="true">←</span> На главную
+  <% end %>
+
+  <div class="profile-card">
+    <h1 class="profile-title">Мой профиль</h1>
+
+    <% if @user.errors.any? %>
+      <div class="profile-message profile-message--error" role="alert">
+        <% @user.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with model: @user, url: profile_path, method: :patch, class: "profile-form", multipart: true do |f| %>
+      <%= render "shared/user_avatar", user: @user, size: "user-avatar--large" %>
+
+      <div class="profile-identity">
+        <span class="profile-email-label">Электронная почта</span>
+        <span class="profile-email"><%= @user.email %></span>
+      </div>
+
+      <%= f.file_field :avatar, accept: "image/jpeg,image/png,image/webp", class: "profile-file-input", data: { profile_target: "input", action: "change->profile#preview" }, aria: { label: "Выберите фотографию профиля" } %>
+      <p class="profile-client-error" data-profile-target="error" role="alert" hidden></p>
+
+      <div class="profile-actions">
+        <button type="button" class="btn btn-outline" data-action="profile#chooseFile">Загрузить фотографию</button>
+        <%= f.submit "Сохранить изменения", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+
+    <% if @user.avatar.attached? %>
+      <%= button_to "Удалить фотографию", avatar_profile_path, method: :delete, class: "btn btn-danger profile-delete", form: { class: "profile-delete-form" } %>
+    <% end %>
+  </div>
+</section>

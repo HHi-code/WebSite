@@ -1,21 +1,36 @@
-<%= link_to catalog_element_path(element.catalog, element), class: "element-card" do %>
-  <div class="element-cover element-cover-placeholder">
-    <span class="element-cover-letter"><%= element.title[0..1].upcase %></span>
-  </div>
-  <div class="element-info">
-    <h3 class="element-title"><%= element.title %></h3>
-    <% if element.description.present? %>
-      <p class="element-desc"><%= element.description.length > 20 ? "#{element.description[0..19]}..." : element.description %></p>
-    <% end %>
-    <div class="element-rating">
-      <span class="element-stars">
-        <% 1.upto(10) do |i| %>
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="<%= i <= (element.rating || 0) ? 'star-filled' : 'star-empty' %>">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-        <% end %>
-      </span>
-      <span class="element-rating-value"><%= element.rating || 0 %>/10</span>
+<div id="element_<%= element.id %>" class="element-card-item">
+  <%= link_to catalog_element_path(element.catalog, element), class: "element-card" do %>
+    <div class="element-cover element-cover-placeholder">
+      <% if element.image.attached? %>
+        <%= image_tag url_for(element.image), alt: element.title, class: "element-cover-image" %>
+      <% else %>
+        <span class="element-cover-letter"><%= element.title[0..1].upcase %></span>
+      <% end %>
     </div>
-  </div>
-<% end %>
+    <div class="element-info">
+      <h3 class="element-title"><%= element.title %></h3>
+      <% if element.description.present? %>
+        <p class="element-desc"><%= element.description.length > 20 ? "#{element.description[0..19]}..." : element.description %></p>
+      <% end %>
+      <div class="element-rating">
+        <span class="element-stars">
+          <% 1.upto(10) do |i| %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="<%= i <= (element.rating || 0) ? 'star-filled' : 'star-empty' %>">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          <% end %>
+        </span>
+        <span class="element-rating-value"><%= element.rating || 0 %>/10</span>
+      </div>
+    </div>
+  <% end %>
+
+  <%= form_with url: catalog_element_path(element.catalog, element), method: :delete, class: "collection-delete-form", data: { turbo_stream: true } do %>
+    <button type="button" class="tier-card-delete collection-card-delete" title="Удалить элемент" aria-label="Удалить элемент <%= element.title %>" data-action="click->modal#requestDelete" data-delete-message="Вы действительно хотите удалить этот элемент из каталога?">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+    </button>
+  <% end %>
+</div>
