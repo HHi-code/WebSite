@@ -1,0 +1,40 @@
+<% ranked = TierList::RANKS.index_with { [] } %>
+<% unranked = [] %>
+<% tier_list.tier_list_elements.includes(:element).ordered.each do |placement| %>
+  <% if TierList::RANKS.include?(placement.rank) %>
+    <% ranked[placement.rank] << placement.element %>
+  <% else %>
+    <% unranked << placement.element %>
+  <% end %>
+<% end %>
+
+<div id="tier-content">
+  <div class="tier-board">
+    <% TierList::RANKS.each do |rank| %>
+      <div class="tier-row">
+        <div class="tier-rank-label" data-rank="<%= rank %>"><%= rank %></div>
+        <div class="tier-zone" data-tier-list-target="zone" data-rank="<%= rank %>">
+          <% ranked[rank].each do |element| %>
+            <%= render "tier_lists/card", element: element, show_delete: true %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="tier-unranked">
+    <div class="tier-unranked-header">
+      <div>
+        <h2>Не распределены</h2>
+        <span class="tier-unranked-count" id="tier-unranked-count"><%= unranked.size %></span>
+      </div>
+      <button type="button" class="btn btn-primary tier-add-element" data-action="modal#open">+ Создать элемент</button>
+      <button type="button" class="btn btn-outline tier-import-element" data-action="tier-list#importModalOpen">Импорт из каталога</button>
+    </div>
+    <div class="tier-unranked-zone" id="tier-unranked-zone" data-tier-list-target="zone" data-rank="unranked">
+      <% unranked.each do |element| %>
+        <%= render "tier_lists/card", element: element, show_delete: true %>
+      <% end %>
+    </div>
+  </div>
+</div>

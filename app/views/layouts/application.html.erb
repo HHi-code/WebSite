@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="dark">
   <head>
     <title><%= content_for(:title) || "Media Library" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,6 +8,19 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem("medialibrary-theme")
+          if (savedTheme === "light" || savedTheme === "dark") {
+            document.documentElement.dataset.theme = savedTheme
+          }
+        } catch (_) {
+          // localStorage may be unavailable; dark theme remains the default.
+        }
+      })()
+    </script>
 
     <%= yield :head %>
 

@@ -27,6 +27,12 @@ class TierListLayoutsController < ApplicationController
       TierListElement.where(tier_list_id: @tier_list.id).delete_all
       rows.each { |row| @tier_list.tier_list_elements.create!(row) }
     end
+    @tier_list.broadcast_replace_to(
+      @tier_list,
+      target: "tier-content",
+      partial: "tier_lists/board",
+      locals: { tier_list: @tier_list }
+    )
 
     render json: { status: "ok" }
   rescue ActiveRecord::RecordNotFound

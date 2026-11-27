@@ -25,6 +25,7 @@ class ElementsController < ApplicationController
 
     if @element.update(permitted_params)
       @element.image.purge if remove_image && !new_image_selected && @element.image.attached?
+      broadcast_catalog_update
       redirect_to catalog_element_path(@catalog, @element)
     else
       @remove_image = remove_image
@@ -39,6 +40,7 @@ class ElementsController < ApplicationController
     @element = @catalog.elements.new(element_params)
 
     if @element.save
+      broadcast_catalog_update
       redirect_to catalog_path(@catalog)
     else
       redirect_to catalog_path(@catalog)
@@ -52,6 +54,7 @@ class ElementsController < ApplicationController
     @catalog = current_user.catalogs.find(params[:catalog_id])
     @element = @catalog.elements.find(params[:id])
     @element.remove_from_catalog!
+    broadcast_catalog_update
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove("element_#{@element.id}") }
@@ -65,5 +68,14 @@ class ElementsController < ApplicationController
 
   def element_params
     params.require(:element).permit(:title, :description, :rating, :image, :remove_image)
+  end
+
+  def broadcast_catalog_update
+    @catalog.broadcast_replace_to(
+      @catalog,
+      target: "catalog-elements-content",
+      partial: "catalogs/elements_content",
+      locals: { catalog: @catalog }
+    )
   end
 end

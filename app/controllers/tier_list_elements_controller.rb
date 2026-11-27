@@ -16,6 +16,7 @@ class TierListElementsController < ApplicationController
         position: next_unranked_position
       )
     end
+    broadcast_tier_list_update
 
     respond_to do |format|
       format.turbo_stream do
@@ -76,6 +77,7 @@ class TierListElementsController < ApplicationController
         remaining.update!(position: position) unless remaining.position == position
       end
     end
+    broadcast_tier_list_update
 
     render json: { status: "ok", element_id: element.id }
   rescue ActiveRecord::RecordNotFound
@@ -114,6 +116,7 @@ class TierListElementsController < ApplicationController
         next_position += 1
       end
     end
+    broadcast_tier_list_update
 
     respond_to do |format|
       format.turbo_stream do
@@ -148,5 +151,14 @@ class TierListElementsController < ApplicationController
     else
       "Импортировано: #{imported_count} элементов."
     end
+  end
+
+  def broadcast_tier_list_update
+    @tier_list.broadcast_replace_to(
+      @tier_list,
+      target: "tier-content",
+      partial: "tier_lists/board",
+      locals: { tier_list: @tier_list }
+    )
   end
 end

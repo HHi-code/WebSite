@@ -70,6 +70,16 @@ class TierListsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-action='modal#confirmDelete']", text: "Удалить"
   end
 
+  test "боковое меню содержит доступный переключатель темы" do
+    get tier_list_path(@tier_list)
+
+    assert_response :success
+    assert_select "html[data-theme='dark']"
+    assert_select "[data-controller='theme']"
+    assert_select "button.theme-toggle[role='switch'][aria-checked='false']"
+    assert_select "button.theme-toggle[data-action='theme#toggle']"
+  end
+
   test "удаление последнего тирлиста оставляет список доступным" do
     delete tier_list_path(@tier_list), headers: turbo_stream_headers
 
