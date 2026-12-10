@@ -5,7 +5,7 @@ class RealtimeBroadcastTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
   setup do
-    @user = User.create!(email: "realtime-owner@example.com", password: "secret123")
+    @user = User.create!(username: "realtime_owner", email: "realtime-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
     @tier_list = @user.tier_lists.create!(title: "Realtime тирлист")
     @catalog = @user.catalogs.create!(name: "Realtime каталог")
@@ -15,7 +15,7 @@ class RealtimeBroadcastTest < ActionDispatch::IntegrationTest
     get tier_list_path(@tier_list)
 
     assert_response :success
-    assert_select "turbo-cable-stream-source[signed-stream-name]", count: 1
+    assert_select "turbo-cable-stream-source[signed-stream-name]", count: 2
   end
 
   test "создание элемента отправляет Turbo Stream broadcast с актуальной доской" do
@@ -76,7 +76,8 @@ class RealtimeBroadcastTest < ActionDispatch::IntegrationTest
   end
 
   test "пользователь не получает страницу потока чужого тирлиста" do
-    other_user = User.create!(email: "realtime-other@example.com", password: "secret123")
+    other_user = User.create!(username: "realtime_other", email: "realtime-other@example.com", password: "secret123")
+    @tier_list.update!(is_public: false)
     post logout_path
     post login_path, params: { email: other_user.email, password: "secret123" }
 

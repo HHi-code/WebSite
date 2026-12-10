@@ -2,7 +2,7 @@ require "test_helper"
 
 class TierListFlowTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "integration-owner@example.com", password: "secret123")
+    @user = User.create!(username: "integration_owner", email: "integration-owner@example.com", password: "secret123")
   end
 
   test "happy path: пользователь создаёт тирлист, добавляет элемент и сохраняет его ранг" do
@@ -66,7 +66,7 @@ class TierListFlowTest < ActionDispatch::IntegrationTest
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     placement = tier_list.tier_list_elements.create!(element: element, rank: TierList::UNRANKED, position: 0)
 
-    other_user = User.create!(email: "integration-other@example.com", password: "secret123")
+    other_user = User.create!(username: "integration_other", email: "integration-other@example.com", password: "secret123")
     post logout_path
     post login_path, params: { email: other_user.email, password: "secret123" }
 

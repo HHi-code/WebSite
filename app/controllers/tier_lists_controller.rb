@@ -6,7 +6,9 @@ class TierListsController < ApplicationController
   end
 
   def show
-    @tier_list = current_user.tier_lists.find(params[:id])
+    @tier_list = current_user.tier_lists.or(TierList.where(is_public: true)).find(params[:id])
+    @can_manage_tier_list = @tier_list.user_id == current_user.id
+    @back_path = @can_manage_tier_list ? tier_lists_path : user_path(@tier_list.user_id)
 
     # Ошибки импорта (из модального окна) — инициализируем пустым массивом,
     # иначе в шаблоне модалки импорта будет nil и вызов .any? упадёт.
@@ -48,6 +50,18 @@ class TierListsController < ApplicationController
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove("tier_list_#{@tier_list.id}") }
       format.html { redirect_to tier_lists_path }
+    end
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+
+  def visibility
+    @tier_list = current_user.tier_lists.find(params[:id])
+    @tier_list.update!(is_public: !@tier_list.is_public)
+
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.replace("tier-list-visibility", partial: "tier_lists/visibility_button", locals: { tier_list: @tier_list }) }
+      format.html { redirect_to tier_list_path(@tier_list) }
     end
   rescue ActiveRecord::RecordNotFound
     head :not_found

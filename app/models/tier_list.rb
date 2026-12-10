@@ -1,8 +1,10 @@
 class TierList < ApplicationRecord
+  attribute :is_public, default: true
+
   # Ранги тирлиста + состояние «не распределён».
   RANKS = %w[S A B C D F].freeze
   UNRANKED = "unranked".freeze
-  ALL_RANKS = (RANKS + [UNRANKED]).freeze
+  ALL_RANKS = (RANKS + [ UNRANKED ]).freeze
 
   belongs_to :user
   has_many :tier_list_elements
@@ -11,6 +13,7 @@ class TierList < ApplicationRecord
   has_many :owned_elements, class_name: "Element", foreign_key: :tier_list_id
 
   validates :title, presence: true, length: { maximum: 100 }
+  validates :is_public, inclusion: { in: [ true, false ] }
 
   before_destroy :cleanup_elements, prepend: true
 

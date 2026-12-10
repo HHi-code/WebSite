@@ -28,9 +28,11 @@
           </span>
           <span class="element-detail-rating-value"><%= @element.rating || 0 %>/10</span>
         </div>
-        <div class="element-detail-actions">
-          <%= link_to "Изменить", edit_catalog_element_path(@catalog, @element), class: "btn btn-primary" %>
-        </div>
+        <% if @can_manage_catalog %>
+          <div class="element-detail-actions">
+            <%= link_to "Изменить", edit_catalog_element_path(@catalog, @element), class: "btn btn-primary" %>
+          </div>
+        <% end %>
       </div>
     </div>
 

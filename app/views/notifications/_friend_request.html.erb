@@ -1,0 +1,11 @@
+<article id="friend-request-<%= friend_request.id %>" class="friend-request-card">
+  <%= link_to user_path(friend_request.sender), class: "friend-request-user" do %>
+    <%= render "shared/user_avatar", user: friend_request.sender, size: "user-avatar--friend" %>
+    <span class="friend-request-name"><%= friend_request.sender.username %></span>
+  <% end %>
+  <p class="friend-request-text">Отправил(а) вам заявку в друзья</p>
+  <div class="friend-request-actions">
+    <%= button_to "Принять", accept_friend_request_path(friend_request), method: :patch, class: "btn btn-primary", form: { data: { turbo_stream: true } } %>
+    <%= button_to "Отклонить", decline_friend_request_path(friend_request), method: :patch, class: "btn btn-outline", form: { data: { turbo_stream: true } } %>
+  </div>
+</article>

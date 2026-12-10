@@ -1,0 +1,1 @@
+<span id="notifications-badge" class="notifications-badge<%= " notifications-badge--hidden" if user.pending_friend_request_count.zero? %>"><%= user.pending_friend_request_count unless user.pending_friend_request_count.zero? %></span>

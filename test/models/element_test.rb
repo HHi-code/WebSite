@@ -14,7 +14,7 @@ class ElementTest < ActiveSupport::TestCase
   end
 
   test "принимает валидный rating для элемента каталога" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     element = catalog.elements.new(title: "Элемент", rating: 5)
     assert element.valid?
@@ -26,21 +26,21 @@ class ElementTest < ActiveSupport::TestCase
   end
 
   test "может принадлежать каталогу (опционально)" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     element = catalog.elements.create!(title: "Элемент", rating: 5)
     assert_equal catalog, element.catalog
   end
 
   test "может принадлежать тирлисту (опционально)" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     assert_equal tier_list, element.tier_list
   end
 
   test "имеет wiele tier_list_elements с зависимым удалением" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Т")
     element = Element.create!(title: "Элемент")
     placement = element.tier_list_elements.create!(tier_list: tier_list, rank: "S")
@@ -63,7 +63,7 @@ class ElementTest < ActiveSupport::TestCase
   end
 
   test "change_rank! перемещает элемент на новый ранг с позицией" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)
@@ -77,7 +77,7 @@ class ElementTest < ActiveSupport::TestCase
   end
 
   test "change_rank! переводит элемент в unranked" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     tier_list.tier_list_elements.create!(element: element, rank: "S", position: 1)
@@ -89,7 +89,7 @@ class ElementTest < ActiveSupport::TestCase
   end
 
   test "change_rank! возбуждает ошибку для недопустимого ранга" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)

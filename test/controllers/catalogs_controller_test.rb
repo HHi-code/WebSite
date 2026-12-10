@@ -2,7 +2,7 @@ require "test_helper"
 
 class CatalogsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "catalog-owner@example.com", password: "secret123")
+    @user = User.create!(username: "catalog_owner", email: "catalog-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
     @catalog = @user.catalogs.create!(name: "Мой каталог")
   end
@@ -40,7 +40,7 @@ class CatalogsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя удалить каталог другого пользователя" do
-    other_user = User.create!(email: "other-catalog-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_catalog_owner", email: "other-catalog-owner@example.com", password: "secret123")
     other_catalog = other_user.catalogs.create!(name: "Чужой каталог")
 
     delete catalog_path(other_catalog), headers: turbo_stream_headers

@@ -1,5 +1,6 @@
 <% ranked = TierList::RANKS.index_with { [] } %>
 <% unranked = [] %>
+<% editable = local_assigns.fetch(:editable, true) %>
 <% tier_list.tier_list_elements.includes(:element).ordered.each do |placement| %>
   <% if TierList::RANKS.include?(placement.rank) %>
     <% ranked[placement.rank] << placement.element %>
@@ -15,7 +16,7 @@
         <div class="tier-rank-label" data-rank="<%= rank %>"><%= rank %></div>
         <div class="tier-zone" data-tier-list-target="zone" data-rank="<%= rank %>">
           <% ranked[rank].each do |element| %>
-            <%= render "tier_lists/card", element: element, show_delete: true %>
+            <%= render "tier_lists/card", element: element, show_delete: editable %>
           <% end %>
         </div>
       </div>
@@ -28,12 +29,14 @@
         <h2>Не распределены</h2>
         <span class="tier-unranked-count" id="tier-unranked-count"><%= unranked.size %></span>
       </div>
-      <button type="button" class="btn btn-primary tier-add-element" data-action="modal#open">+ Создать элемент</button>
-      <button type="button" class="btn btn-outline tier-import-element" data-action="tier-list#importModalOpen">Импорт из каталога</button>
+      <% if editable %>
+        <button type="button" class="btn btn-primary tier-add-element" data-action="modal#open">+ Создать элемент</button>
+        <button type="button" class="btn btn-outline tier-import-element" data-action="tier-list#importModalOpen">Импорт из каталога</button>
+      <% end %>
     </div>
     <div class="tier-unranked-zone" id="tier-unranked-zone" data-tier-list-target="zone" data-rank="unranked">
       <% unranked.each do |element| %>
-        <%= render "tier_lists/card", element: element, show_delete: true %>
+        <%= render "tier_lists/card", element: element, show_delete: editable %>
       <% end %>
     </div>
   </div>

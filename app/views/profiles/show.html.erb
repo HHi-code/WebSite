@@ -20,8 +20,8 @@
       <%= render "shared/user_avatar", user: @user, size: "user-avatar--large" %>
 
       <div class="profile-identity">
-        <span class="profile-email-label">Электронная почта</span>
-        <span class="profile-email"><%= @user.email %></span>
+        <span class="profile-email-label">Никнейм</span>
+        <span class="profile-email"><%= @user.username %></span>
       </div>
 
       <%= f.file_field :avatar, accept: "image/jpeg,image/png,image/webp", class: "profile-file-input", data: { profile_target: "input", action: "change->profile#preview" }, aria: { label: "Выберите фотографию профиля" } %>

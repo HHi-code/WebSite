@@ -16,6 +16,8 @@ export default class extends Controller {
   }
 
   setupPreviewListeners() {
+    if (!this.hasDialogTarget) return
+
     // Счётчик символов для названия
     const titleInput = this.dialogTarget.querySelector("input[name='catalog[name]'], input[name='element[title]'], input[name='tier_list[title]']")
     if (titleInput) {

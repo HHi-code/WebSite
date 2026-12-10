@@ -1,0 +1,15 @@
+<%= form_with url: visibility_tier_list_path(tier_list), method: :patch, id: "tier-list-visibility", class: "visibility-toggle-form" do %>
+  <button type="submit" class="visibility-toggle visibility-toggle--<%= tier_list.is_public? ? "public" : "private" %>" aria-label="Сделать тирлист <%= tier_list.is_public? ? "приватным" : "публичным" %>">
+    <% if tier_list.is_public? %>
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path><path d="M12 16v2"></path>
+      </svg>
+      Публичный
+    <% else %>
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><path d="M12 16v2"></path>
+      </svg>
+      Приватный
+    <% end %>
+  </button>
+<% end %>

@@ -2,7 +2,7 @@ require "test_helper"
 
 class TierListsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "tier-list-owner@example.com", password: "secret123")
+    @user = User.create!(username: "tier_list_owner", email: "tier-list-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
     @tier_list = @user.tier_lists.create!(title: "Мой тирлист")
   end
@@ -50,7 +50,7 @@ class TierListsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя удалить тирлист другого пользователя" do
-    other_user = User.create!(email: "other-tier-list-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_tier_list_owne", email: "other-tier-list-owner@example.com", password: "secret123")
     foreign_tier_list = other_user.tier_lists.create!(title: "Чужой тирлист")
 
     delete tier_list_path(foreign_tier_list), headers: turbo_stream_headers

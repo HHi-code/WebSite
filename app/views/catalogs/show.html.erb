@@ -1,6 +1,6 @@
 <div class="catalog-page" data-controller="modal">
-  <%= turbo_stream_from @catalog %>
-  <%= link_to root_path, class: "catalog-back" do %>
+  <%= turbo_stream_from @catalog if @can_manage_catalog %>
+  <%= link_to @back_path, class: "catalog-back" do %>
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="19" y1="12" x2="5" y2="12"></line>
       <polyline points="12 19 5 12 12 5"></polyline>
@@ -20,22 +20,31 @@
     </div>
   </div>
 
+  <% if @can_manage_catalog %>
+    <div class="visibility-toggle-container">
+      <%= render "catalogs/visibility_button", catalog: @catalog %>
+    </div>
+  <% end %>
+
   <div class="catalog-elements-section">
     <div class="catalog-elements-header">
       <h2>Элементы каталога</h2>
-      <button type="button" class="btn btn-primary" data-action="modal#open">
+      <% if @can_manage_catalog %>
+        <button type="button" class="btn btn-primary" data-action="modal#open">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
         Создать элемент
-      </button>
+        </button>
+      <% end %>
     </div>
 
     <%= render "catalogs/elements_content", catalog: @catalog %>
   </div>
 
   <!-- Модальное окно создания элемента -->
+  <% if @can_manage_catalog %>
   <div class="modal-overlay" data-modal-target="overlay" data-action="click->modal#closeOnOverlay" style="display: none;">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="element-modal-title" data-modal-target="dialog">
       <div class="modal-header">
@@ -99,6 +108,7 @@
       <% end %>
     </div>
   </div>
+  <% end %>
 
-  <%= render "shared/delete_confirmation_modal" %>
+  <%= render "shared/delete_confirmation_modal" if @can_manage_catalog %>
 </div>

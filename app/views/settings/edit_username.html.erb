@@ -1,0 +1,26 @@
+<div class="home-layout settings-layout">
+  <div class="home-main">
+    <%= link_to settings_path, class: "profile-back" do %>
+      <span aria-hidden="true">←</span> Назад к настройкам
+    <% end %>
+    <div class="profile-card settings-card">
+      <h1 class="profile-title">Изменить никнейм</h1>
+      <% if @user.errors.any? %>
+        <div class="profile-message profile-message--error" role="alert">
+          <% @user.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+        </div>
+      <% end %>
+      <%= form_with model: @user, url: update_username_settings_path, method: :patch, class: "profile-form" do |f| %>
+        <div class="form-group">
+          <%= f.label :username, "Никнейм" %>
+          <%= f.text_field :username, required: true, minlength: 3, maxlength: 20, pattern: "[A-Za-z0-9_]+", autofocus: true %>
+        </div>
+        <div class="profile-actions">
+          <%= f.submit "Сохранить", class: "btn btn-primary" %>
+          <%= link_to "Отмена", settings_path, class: "btn btn-outline" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <%= render "shared/sidebar" %>
+</div>

@@ -18,13 +18,30 @@ Rails.application.routes.draw do
     delete :avatar, on: :collection
   end
 
+  resource :settings, only: :show, controller: "settings" do
+    get :edit_username
+    patch :update_username
+  end
+
+  resources :friends, only: :index
+  get "/friends/search", to: "friends#search", as: :search_friends
+  resources :users, only: :show
+  resource :notifications, only: :show, controller: "notifications"
+  resources :friend_requests, only: :create do
+    patch :accept, on: :member
+    patch :decline, on: :member
+  end
+  resources :friendships, only: :destroy
+
   # Catalog routes
   resources :catalogs, only: [:create, :show, :destroy] do
+    patch :visibility, on: :member
     resources :elements, only: [:create, :show, :edit, :update, :destroy]
   end
 
   # TierLists
   resources :tier_lists, only: [:index, :create, :show, :destroy] do
+    patch :visibility, on: :member
     # Сохранение распределения элементов по рангам редактора
     resource :layout, only: [:update], controller: "tier_list_layouts"
     # Создание, удаление и импорт элементов напрямую внутри тирлиста

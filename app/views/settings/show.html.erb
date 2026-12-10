@@ -1,0 +1,12 @@
+<div class="home-layout settings-layout">
+  <div class="home-main">
+    <h1 class="page-title">Настройки</h1>
+    <p class="page-subtitle">Настройки профиля</p>
+    <div class="profile-card settings-card">
+      <%= link_to edit_username_settings_path, class: "sidebar-link" do %>
+        <span>Изменить никнейм</span>
+      <% end %>
+    </div>
+  </div>
+  <%= render "shared/sidebar" %>
+</div>

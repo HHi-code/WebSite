@@ -2,7 +2,7 @@ require "test_helper"
 
 class TierListLayoutsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "layout-owner@example.com", password: "secret123")
+    @user = User.create!(username: "layout_owner", email: "layout-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
     @tier_list = @user.tier_lists.create!(title: "Раскладка")
   end
@@ -30,7 +30,7 @@ class TierListLayoutsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "не сохраняет элемент другого пользователя" do
-    other_user = User.create!(email: "other-layout-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_layout_owner", email: "other-layout-owner@example.com", password: "secret123")
     foreign_element = Element.create!(title: "Чужой", tier_list: other_user.tier_lists.create!(title: "Чужой список"))
 
     patch_layout("S" => [foreign_element.id])

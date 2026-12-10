@@ -2,8 +2,9 @@ class ElementsController < ApplicationController
   before_action :require_login
 
   def show
-    @catalog = current_user.catalogs.find(params[:catalog_id])
+    @catalog = current_user.catalogs.or(Catalog.where(is_public: true)).find(params[:catalog_id])
     @element = @catalog.elements.find(params[:id])
+    @can_manage_catalog = @catalog.user_id == current_user.id
   rescue ActiveRecord::RecordNotFound
     redirect_to root_path
   end

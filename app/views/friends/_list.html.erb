@@ -1,0 +1,33 @@
+<% if friends.any? %>
+  <div class="friends-list">
+    <% friends.each do |friend| %>
+      <div class="friend-card">
+        <%= link_to user_path(friend), class: "friend-card-link" do %>
+          <%= render "shared/user_avatar", user: friend, size: "user-avatar--friend" %>
+          <span class="friend-username"><%= friend.username %></span>
+        <% end %>
+        <%= form_with url: friendship_path(friend), method: :delete, class: "friend-delete-form", data: { turbo_stream: true } do %>
+          <button type="button" class="tier-card-delete friend-delete-button" title="Удалить из друзей" aria-label="Удалить <%= friend.username %> из друзей" data-action="modal#requestDelete" data-delete-message="Вы действительно хотите удалить этого пользователя из друзей?">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <section class="friends-empty" aria-live="polite">
+    <div class="friends-empty-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+    </div>
+    <h2>У вас пока нет друзей</h2>
+    <p>Здесь будут отображаться пользователи, которых вы добавите в друзья.</p>
+  </section>
+<% end %>

@@ -10,6 +10,29 @@ class User < ApplicationRecord
   has_many :catalogs, dependent: :destroy
   has_many :elements, through: :catalogs
   has_many :tier_lists, dependent: :destroy
+  has_many :sent_friend_requests, class_name: "FriendRequest", foreign_key: :sender_id, dependent: :destroy
+  has_many :received_friend_requests, class_name: "FriendRequest", foreign_key: :receiver_id, dependent: :destroy
+  has_many :friendships, dependent: :destroy
+  has_many :reverse_friendships, class_name: "Friendship", foreign_key: :friend_id, dependent: :destroy
+
+  def friends
+    User.where(id: friendships.select(:friend_id))
+      .or(User.where(id: reverse_friendships.select(:user_id)))
+      .order(:username)
+  end
+
+  def pending_friend_request_count
+    received_friend_requests.pending.count
+  end
+
+  def relationship_state_with(other_user)
+    return :self if id == other_user.id
+    return :friends if Friendship.exists_between?(self, other_user)
+    return :outgoing_pending if sent_friend_requests.pending.exists?(receiver_id: other_user.id)
+    return :incoming_pending if received_friend_requests.pending.exists?(sender_id: other_user.id)
+
+    :none
+  end
 
   # Все ID элементов пользователя: как из каталогов, так и созданные внутри тирлистов.
   def element_ids
@@ -19,11 +42,16 @@ class User < ApplicationRecord
   end
 
   normalizes :email, with: ->(e) { e.strip.downcase }
+  normalizes :username, with: ->(username) { username.strip }
 
   validates :email, presence: true,
                     uniqueness: { case_sensitive: false },
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, presence: true, length: { minimum: 6 }, allow_nil: true
+  validates :username, presence: true,
+                       length: { in: 3..20 },
+                       format: { with: /\A[a-zA-Z0-9_]+\z/, message: "может содержать только латинские буквы, цифры и _" },
+                       uniqueness: { case_sensitive: false }
 
   validate :avatar_is_supported_image
   validate :avatar_is_within_size_limit

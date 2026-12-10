@@ -2,7 +2,7 @@ require "test_helper"
 
 class ElementsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "element-owner@example.com", password: "secret123")
+    @user = User.create!(username: "element_owner", email: "element-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
     @catalog = @user.catalogs.create!(name: "Мой каталог")
   end
@@ -122,7 +122,7 @@ class ElementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя открыть или изменить чужой элемент" do
-    other_user = User.create!(email: "edit-other-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "edit_other_owner", email: "edit-other-owner@example.com", password: "secret123")
     other_catalog = other_user.catalogs.create!(name: "Чужой каталог")
     foreign_element = other_catalog.elements.create!(title: "Чужой", rating: 5)
 
@@ -231,7 +231,7 @@ class ElementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя удалить элемент из чужого каталога" do
-    other_user = User.create!(email: "other-element-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_element_owner", email: "other-element-owner@example.com", password: "secret123")
     other_catalog = other_user.catalogs.create!(name: "Чужой каталог")
     foreign_element = other_catalog.elements.create!(title: "Чужой элемент", rating: 2)
 
@@ -242,7 +242,7 @@ class ElementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя удалить чужой элемент подменой id в своём каталоге" do
-    other_user = User.create!(email: "swap-element-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "swap_element_owner", email: "swap-element-owner@example.com", password: "secret123")
     other_catalog = other_user.catalogs.create!(name: "Чужой каталог")
     foreign_element = other_catalog.elements.create!(title: "Чужой элемент", rating: 2)
 

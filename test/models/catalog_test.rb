@@ -20,19 +20,19 @@ class CatalogTest < ActiveSupport::TestCase
   end
 
   test "принимает корректный border_color" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.new(name: "Каталог", border_color: "#8B5CF6")
     assert catalog.valid?
   end
 
   test "принадлежит пользователю" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     assert_equal user, catalog.user
   end
 
   test "имеет wiele элементов с зависимым удалением" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     element = catalog.elements.create!(title: "Элемент", rating: 5)
     catalog.destroy!
@@ -40,14 +40,14 @@ class CatalogTest < ActiveSupport::TestCase
   end
 
   test "может существовать без описания" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     assert catalog.persisted?
     assert_nil catalog.description
   end
 
   test "имеет цвет рамки по умолчанию #8B5CF6" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     catalog = user.catalogs.create!(name: "Каталог")
     assert_equal "#8B5CF6", catalog.border_color
   end

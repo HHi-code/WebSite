@@ -5,7 +5,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
   PNG_DATA = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l8sAAAAASUVORK5CYII=").freeze
 
   setup do
-    @user = User.create!(email: "alice@example.com", password: "secret123")
+    @user = User.create!(username: "alice", email: "alice@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
   end
 
@@ -14,7 +14,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Мой профиль"
-    assert_select ".profile-email", @user.email
+    assert_select ".profile-email", @user.username
     assert_select ".user-avatar-initials", "AL"
   end
 
@@ -103,7 +103,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "ID и параметры другого пользователя не позволяют изменить его фотографию" do
-    other_user = User.create!(email: "bob@example.com", password: "secret123")
+    other_user = User.create!(username: "bob", email: "bob@example.com", password: "secret123")
 
     patch "/profile/#{other_user.id}", params: { user: { id: other_user.id, avatar: upload_avatar } }
 

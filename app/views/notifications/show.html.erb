@@ -1,0 +1,14 @@
+<% content_for :title, "Уведомления — MediaLibrary" %>
+
+<div class="home-layout notifications-page">
+  <main class="home-main">
+    <h1 class="page-title">Уведомления</h1>
+    <p class="page-subtitle">Новые заявки в друзья</p>
+
+    <div id="friend-requests-list">
+      <%= render "notifications/list", friend_requests: @friend_requests %>
+    </div>
+  </main>
+
+  <%= render "shared/sidebar" %>
+</div>

@@ -1,0 +1,44 @@
+<% content_for :title, "Профиль @#{@user.username} — Media Library" %>
+
+<section class="user-profile-page">
+  <%= link_to friends_path, class: "profile-back" do %>
+    <span aria-hidden="true">←</span> К поиску друзей
+  <% end %>
+
+  <div class="user-profile-header">
+    <%= render "shared/user_avatar", user: @user, size: "user-avatar--large" %>
+    <div>
+      <p class="user-profile-label">Профиль пользователя</p>
+      <h1 class="user-profile-username"><%= @user.username %></h1>
+    </div>
+    <% unless @relationship_state == :self %>
+      <%= render "users/friendship_action", user: @user, state: @relationship_state %>
+    <% end %>
+  </div>
+
+  <section class="public-profile-section">
+    <h2 class="public-profile-section-title">Публичные каталоги</h2>
+    <% if @catalogs.any? %>
+      <div class="catalogs-grid public-profile-grid">
+        <% @catalogs.each do |catalog| %>
+          <%= render "users/public_catalog_card", catalog: catalog %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="public-profile-empty">У пользователя пока нет публичных каталогов</p>
+    <% end %>
+  </section>
+
+  <section class="public-profile-section">
+    <h2 class="public-profile-section-title">Публичные тирлисты</h2>
+    <% if @tier_lists.any? %>
+      <div class="catalogs-grid public-profile-grid">
+        <% @tier_lists.each do |tier_list| %>
+          <%= render "users/public_tier_list_card", tier_list: tier_list %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="public-profile-empty">У пользователя пока нет публичных тирлистов</p>
+    <% end %>
+  </section>
+</section>

@@ -20,7 +20,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "требует уникальность element_id в рамках tier_list_id" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)
@@ -31,7 +31,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "принадлежит тирлисту" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент")
     placement = TierListElement.create!(tier_list: tier_list, element: element, rank: "S")
@@ -40,14 +40,14 @@ class TierListElementTest < ActiveSupport::TestCase
 
   test "принадлежит элементу" do
     element = Element.create!(title: "Элемент")
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     placement = TierListElement.create!(tier_list: tier_list, element: element, rank: "S")
     assert_equal element, placement.element
   end
 
   test "имеет scope ordered по позиции и ID" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element1 = Element.create!(title: "Элемент 1", tier_list: tier_list)
     element2 = Element.create!(title: "Элемент 2", tier_list: tier_list)
@@ -59,7 +59,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "имеет scope unranked" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element1 = Element.create!(title: "Элемент 1", tier_list: tier_list)
     element2 = Element.create!(title: "Элемент 2", tier_list: tier_list)
@@ -72,7 +72,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "move_to! обновляет ранг и позицию в одной транзакции" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     placement = tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)
@@ -85,7 +85,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "move_to! возбуждает ошибку для недопустимого ранга" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     placement = tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)
@@ -94,7 +94,7 @@ class TierListElementTest < ActiveSupport::TestCase
   end
 
   test "move_to! возбуждает ошибку для отрицательной позиции" do
-    user = User.create!(email: "user@example.com", password: "secret123")
+    user = User.create!(username: "user", email: "user@example.com", password: "secret123")
     tier_list = user.tier_lists.create!(title: "Тирлист")
     element = Element.create!(title: "Элемент", tier_list: tier_list)
     placement = tier_list.tier_list_elements.create!(element: element, rank: "S", position: 0)

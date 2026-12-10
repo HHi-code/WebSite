@@ -2,7 +2,7 @@ require "test_helper"
 
 class TierListElementsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "tier-list-owner@example.com", password: "secret123")
+    @user = User.create!(username: "tier_list_owner", email: "tier-list-owner@example.com", password: "secret123")
     post login_path, params: { email: @user.email, password: "secret123" }
 
     @tier_list = @user.tier_lists.create!(title: "Мой тирлист")
@@ -232,7 +232,7 @@ class TierListElementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "нельзя удалить элемент, принадлежащий другому пользователю и тирлисту" do
-    other_user = User.create!(email: "other-tier-list-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_tier_list_owne", email: "other-tier-list-owner@example.com", password: "secret123")
     other_tier_list = other_user.tier_lists.create!(title: "Чужой тирлист")
     foreign_element = Element.create!(title: "Чужой элемент", tier_list: other_tier_list)
     foreign_placement = @tier_list.tier_list_elements.create!(element: foreign_element, rank: "B", position: 0)
@@ -257,7 +257,7 @@ class TierListElementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "импорт из чужого каталога завершается ошибкой без изменений" do
-    other_user = User.create!(email: "other-owner@example.com", password: "secret123")
+    other_user = User.create!(username: "other_owner", email: "other-owner@example.com", password: "secret123")
     other_catalog = other_user.catalogs.create!(name: "Чужой каталог")
 
     assert_no_difference -> { @tier_list.tier_list_elements.count } do

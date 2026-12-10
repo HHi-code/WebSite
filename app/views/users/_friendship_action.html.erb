@@ -1,0 +1,15 @@
+<div id="friendship-action-<%= user.id %>" class="friendship-action friendship-action--<%= state %>">
+  <% case state %>
+  <% when :none %>
+    <%= form_with url: friend_requests_path, method: :post, class: "friendship-form", data: { turbo_stream: true } do %>
+      <%= hidden_field_tag :receiver_id, user.id %>
+      <%= submit_tag "Добавить в друзья", class: "btn btn-primary" %>
+    <% end %>
+  <% when :outgoing_pending %>
+    <span class="friendship-status">Запрос отправлен</span>
+  <% when :incoming_pending %>
+    <span class="friendship-status">Вам отправили заявку</span>
+  <% when :friends %>
+    <span class="friendship-status friendship-status--friends">Вы друзья</span>
+  <% end %>
+</div>
