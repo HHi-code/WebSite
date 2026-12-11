@@ -20,9 +20,15 @@ export default class extends Controller {
 
     this.onPointerMove = this.onPointerMove.bind(this)
     this.onPointerUp = this.onPointerUp.bind(this)
+    this.onPointerDown = this.startDrag.bind(this)
+    this.onNativeDrag = this.preventNativeDrag.bind(this)
+    this.element.addEventListener("pointerdown", this.onPointerDown)
+    this.element.addEventListener("dragstart", this.onNativeDrag)
   }
 
   disconnect() {
+    this.element.removeEventListener("pointerdown", this.onPointerDown)
+    this.element.removeEventListener("dragstart", this.onNativeDrag)
     this.detachWindowListeners()
     this.removeGhost()
     clearTimeout(this.statusTimer)
@@ -33,6 +39,7 @@ export default class extends Controller {
 
   startDrag(event) {
     if (event.button !== undefined && event.button !== 0) return
+    if (event.target.closest(".tier-card-delete")) return
 
     const card = event.target.closest('[data-tier-list-target="card"]')
     if (!card) return

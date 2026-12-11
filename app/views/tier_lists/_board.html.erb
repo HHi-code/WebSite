@@ -16,7 +16,7 @@
         <div class="tier-rank-label" data-rank="<%= rank %>"><%= rank %></div>
         <div class="tier-zone" data-tier-list-target="zone" data-rank="<%= rank %>">
           <% ranked[rank].each do |element| %>
-            <%= render "tier_lists/card", element: element, show_delete: editable %>
+            <%= render "tier_lists/card", element: element, show_delete: editable, editable: editable %>
           <% end %>
         </div>
       </div>
@@ -36,7 +36,7 @@
     </div>
     <div class="tier-unranked-zone" id="tier-unranked-zone" data-tier-list-target="zone" data-rank="unranked">
       <% unranked.each do |element| %>
-        <%= render "tier_lists/card", element: element, show_delete: editable %>
+        <%= render "tier_lists/card", element: element, show_delete: editable, editable: editable %>
       <% end %>
     </div>
   </div>

@@ -20,7 +20,8 @@ class TierListElementsControllerTest < ActionDispatch::IntegrationTest
     placements = @tier_list.tier_list_elements.unranked.ordered
     assert_equal @source_elements.map(&:title), placements.map { |placement| placement.element.title }
     assert_equal [0, 1], placements.map(&:position)
-    assert_select "turbo-stream[action=append][target=tier-unranked-zone]", count: 2
+    assert_select "turbo-stream[action=replace][target=tier-content]", count: 1
+    assert_select "turbo-stream[action=append]", count: 0
   end
 
   test "импорт добавляет новые элементы после существующих и не меняет текущие размещения" do
@@ -48,6 +49,7 @@ class TierListElementsControllerTest < ActionDispatch::IntegrationTest
     new_placement = @tier_list.tier_list_elements.unranked.ordered.last
     assert_equal "Новый элемент", new_placement.element.title
     assert_equal 4, new_placement.position
+    assert_select "turbo-stream[action=replace][target=tier-content]", count: 1
   end
 
   test "ручное создание не допускает название, совпадающее без учёта регистра и пробелов" do

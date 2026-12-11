@@ -1,4 +1,4 @@
-<div class="home-layout" data-controller="<%= @can_manage_tier_list ? "tier-list modal" : "" %>" <%= "data-tier-list-url-value=#{tier_list_layout_path(@tier_list)}" if @can_manage_tier_list %>>
+<div class="home-layout" data-controller="<%= @can_manage_tier_list ? "tier-list modal" : "" %>" data-tier-list-url-value="<%= tier_list_layout_path(@tier_list) if @can_manage_tier_list %>">
   <%= turbo_stream_from @tier_list if @can_manage_tier_list %>
   <div class="home-main">
     <div class="tier-editor">
@@ -27,9 +27,7 @@
         </div>
       <% end %>
 
-      <div<%= ' data-action="pointerdown->tier-list#startDrag dragstart->tier-list#preventNativeDrag"' if @can_manage_tier_list %>>
-        <%= render "tier_lists/board", tier_list: @tier_list, editable: @can_manage_tier_list %>
-      </div>
+      <%= render "tier_lists/board", tier_list: @tier_list, editable: @can_manage_tier_list %>
     </div>
   </div>
 

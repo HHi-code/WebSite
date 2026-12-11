@@ -2474,6 +2474,7 @@ html:not([data-theme="light"]) .theme-toggle-icon:last-child {
 /* Карточка элемента в редакторе */
 .tier-card {
   position: relative;
+  touch-action: none;
   width: 68px;
   flex: 0 0 auto;
   display: flex;

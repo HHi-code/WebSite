@@ -1,3 +1,4 @@
+<% editable = local_assigns.fetch(:editable, true) %>
 <div class="tier-card" data-tier-list-target="card" data-element-id="<%= element.id %>" title="<%= element.title %>">
   <% if local_assigns.fetch(:show_delete, false) %>
     <button type="button" class="tier-card-delete" data-action="click->tier-list#deleteElement" data-element-id="<%= element.id %>" title="Удалить элемент">

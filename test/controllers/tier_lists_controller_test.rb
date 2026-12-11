@@ -80,6 +80,31 @@ class TierListsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.theme-toggle[data-action='theme#toggle']"
   end
 
+  test "владелец получает Stimulus-настройки для drag-and-drop" do
+    element = Element.create!(title: "Элемент для drag-and-drop", tier_list: @tier_list)
+    @tier_list.tier_list_elements.create!(element: element, rank: TierList::UNRANKED, position: 0)
+    get tier_list_path(@tier_list)
+
+    assert_response :success
+    assert_select "[data-controller~='tier-list']"
+    assert_select "[data-tier-list-url-value=?]", tier_list_layout_path(@tier_list)
+    assert_select ".tier-card[data-tier-list-target='card']"
+  end
+
+  test "посетитель чужого тирлиста не получает drag-and-drop контроллер" do
+    other_user = User.create!(username: "public_viewer", email: "public-viewer@example.com", password: "secret123")
+    post logout_path
+    post login_path, params: { email: other_user.email, password: "secret123" }
+
+    get tier_list_path(@tier_list)
+
+    assert_response :success
+    assert_select "[data-controller~='tier-list']", count: 0
+    assert_select "[data-action*='tier-list#startDrag']", count: 0
+    assert_select ".tier-add-element", count: 0
+    assert_select ".tier-import-element", count: 0
+  end
+
   test "удаление последнего тирлиста оставляет список доступным" do
     delete tier_list_path(@tier_list), headers: turbo_stream_headers
 

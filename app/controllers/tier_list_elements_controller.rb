@@ -22,7 +22,7 @@ class TierListElementsController < ApplicationController
       format.turbo_stream do
         unranked_count = @tier_list.tier_list_elements.unranked.count
         render turbo_stream: [
-          turbo_stream.append("tier-unranked-zone", partial: "tier_lists/card", locals: { element: @element, show_delete: true }),
+          turbo_stream.replace("tier-content", partial: "tier_lists/board", locals: { tier_list: @tier_list, editable: true }),
           turbo_stream.update("tier-unranked-count", unranked_count.to_s)
         ].compact
       end
@@ -122,7 +122,7 @@ class TierListElementsController < ApplicationController
       format.turbo_stream do
         unranked_count = @tier_list.tier_list_elements.unranked.count
         render turbo_stream: [
-          *imported_elements.map { |element| turbo_stream.append("tier-unranked-zone", partial: "tier_lists/card", locals: { element: element, show_delete: true }) },
+          turbo_stream.replace("tier-content", partial: "tier_lists/board", locals: { tier_list: @tier_list, editable: true }),
           turbo_stream.update("tier-unranked-count", unranked_count.to_s),
           turbo_stream.update("tier-save-status", import_result_message(imported_elements.size, skipped_count))
         ]
